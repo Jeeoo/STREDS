@@ -1,0 +1,10 @@
+; A turned poster (PosterCache::drawTilted): the CPU does the 3D and sends clip-space positions
+; (x, y, z and w, so the GPU maps the picture with true perspective) and texture coordinates.
+.out outpos position
+.out outtc0 texcoord0
+
+.proc main
+	mov outpos, v0
+	mov outtc0, v1
+	end
+.end
