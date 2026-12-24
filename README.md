@@ -9,6 +9,8 @@ It ships no content and no addons: you add your own, and you are responsible for
 
 **Made with AI:** STREDS was built together with Claude, Anthropic's AI, which wrote the code and these texts.
 
+**Discord:** [join the server](https://discord.gg/8M5YDFsRts) for help, bugs and ideas.
+
 ---
 
 ## Contents
@@ -98,7 +100,7 @@ STREDS 0.9.0 is the first release. It has had little testing on a real Old 3DS.
 
 **Watch parties:** room codes aren't available yet ("not set up"). Use the same Wi-Fi, or the longer codes.
 
-**Still stuck?** Open an issue with your console model, `.cia` or `.3dsx`, what you did, and the log
+**Still stuck?** Ask on [Discord](https://discord.gg/8M5YDFsRts), or open an issue with your console model, `.cia` or `.3dsx`, what you did, and the log
 (`/3ds/STREDS/log.txt`, `log_prev.txt`, and `crash.txt` if there is one). Look through the log first and remove
 anything private, such as addon links.
 
