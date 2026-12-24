@@ -1,0 +1,5 @@
+Keyboard dictionary (romfs/kb/words.bin)
+- Words and how common they are: wordfreq by Robyn Speer (https://github.com/rspeer/wordfreq), data licensed
+  CC-BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). words.bin is therefore CC-BY-SA 4.0.
+- Offensive-word flags (never suggested unless you typed the word yourself): List of Dirty, Naughty, Obscene and
+  Otherwise Bad Words (https://github.com/LDNOOBW), CC-BY 4.0.

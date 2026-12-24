@@ -1,0 +1,6 @@
+Sounds (romfs/snd)
+- pen.wav: the swipe (pen) sound - made in code for this project (filtered noise).
+  Public domain / CC0. Loops seamlessly; the app sets its volume and speed from how fast the stylus moves.
+- key_0..5.wav, key_soft_0..5.wav, snap.wav: the key click and the swipe-landing sound - made in code for this
+  project (two filtered-noise micro-ticks 1.6 ms apart). Public domain / CC0.
+  6 variants, one picked at random per tap (never the same twice in a row).
