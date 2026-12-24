@@ -7,6 +7,8 @@ New 3DS and the Old 3DS (and their 2DS / XL versions).
 STREDS is an unofficial app. It is not made by, affiliated with or endorsed by Stremio, Nintendo, YouTube or Google.
 It ships no content and no addons: you add your own, and you are responsible for what they serve.
 
+**Made with AI:** STREDS was built together with Claude, Anthropic's AI, which wrote the code and these texts.
+
 ---
 
 ## Contents
