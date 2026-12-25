@@ -165,7 +165,7 @@ cia:
 	@bannertool makebanner -ci $(BANNER_DIR)/banner.cgfx -a cia/banner.wav -o $(CIA_BUILD)/banner.bnr
 	@bannertool makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i $(ICON) -o $(CIA_BUILD)/icon.smdh
 	@makerom -f cia -o $(TARGET).cia -elf $(CIA_ELF).elf -rsf cia/app.rsf -icon $(CIA_BUILD)/icon.smdh \
-		-banner $(CIA_BUILD)/banner.bnr -exefslogo -target t -ver 144 -DAPP_ROMFS=$(ROMFS) \
+		-banner $(CIA_BUILD)/banner.bnr -exefslogo -target t -ver 145 -DAPP_ROMFS=$(ROMFS) \
 		-DAPP_TITLE="$(APP_TITLE)" -DAPP_PRODUCT=$(APP_PRODUCT) -DAPP_UNIQUE_ID=$(APP_UNIQUE_ID)
 	@echo built ... $(TARGET).cia
 
