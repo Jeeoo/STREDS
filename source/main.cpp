@@ -1375,31 +1375,18 @@ static void frameBegin() {
 }
 
 // Text typed on the app's own keyboard (kb/: it covers the bottom screen, the top one goes on, a video too), not the
-// system one, which stops the whole app. done runs once the text is sent (not when cancelled). Only a password still
-// uses keyboard() below: it hides what's typed.
+// system one, which stops the whole app. done runs once the text is sent (not when cancelled). secret: 1 = an
+// address or link, 2 = a password (kb_set_private).
 struct App;
 static const int kAskKeyboard = 7;
 static std::function<void(App&, const std::string&)> s_askDone;
-static void askText(const char* hint, int maxLen, const std::string& initial, std::function<void(App&, const std::string&)> done) {
+static void askText(const char* hint, int maxLen, const std::string& initial, std::function<void(App&, const std::string&)> done,
+                    int secret = 0) {
     if (kb_active()) kb_cancel();
     s_askDone = std::move(done);
     kb_open_for(hint, maxLen, kAskKeyboard);
+    kb_set_private(secret);
     if (!initial.empty()) kb_set_text(initial.c_str());
-}
-
-static bool keyboard(const char* hint, bool password, std::string& out, const std::string& initial = "") {
-    SwkbdState kb;
-    // (1 KB: addon links with their settings inside run to hundreds of characters)
-    static char buf[1024];
-    memset(buf, 0, sizeof buf);
-    swkbdInit(&kb, SWKBD_TYPE_NORMAL, 2, sizeof buf - 1);
-    swkbdSetHintText(&kb, hint);
-    if (!initial.empty()) swkbdSetInitialText(&kb, initial.c_str());
-    if (password) swkbdSetPasswordMode(&kb, SWKBD_PASSWORD_HIDE_DELAY);
-    swkbdSetValidation(&kb, SWKBD_NOTEMPTY_NOTBLANK, 0, 0);
-    if (swkbdInputText(&kb, buf, sizeof buf) != SWKBD_BUTTON_CONFIRM) return false;
-    out = buf;
-    return true;
 }
 
 // --------------------------------------------------------------------- app --
@@ -8412,9 +8399,11 @@ static void activate(App& app) {
                 loadAddons(app);
                 return;
             }
-            askText("Stremio email", 120, "", [=](App& app, const std::string& email) {
-                std::string password;
-                if (!keyboard("Stremio password", true, password)) return;
+            askText("Stremio email", 120, "", [=](App& app, const std::string& typed) {
+                std::string email = typed;
+                while (!email.empty() && email.back() == ' ') email.pop_back();
+                // (the app's own keyboard: the system one came up here until 0.9.1 and crashed the .cia)
+                askText("Stremio password", 200, "", [=](App& app, const std::string& password) {
                 struct R { std::string key, err; bool ok = false; };
                 R* r = new R();
                 runJob("Signing in",
@@ -8431,8 +8420,8 @@ static void activate(App& app) {
                         }
                         delete r;
                     });
-                return;
-            });
+                }, 2);
+            }, 1);
             return;
         }
         case View::Home: {
@@ -9072,7 +9061,7 @@ static void addonsInput(App& app, u32 down) {
     }
     if (!(down & KEY_A)) return;
     if (ref == kRowAddLink) {
-        askText("Addon link (.../manifest.json)", 900, "", [](App& app, const std::string& link) { installAddon(app, link, "", ""); });
+        askText("Addon link (.../manifest.json)", 900, "", [](App& app, const std::string& link) { installAddon(app, link, "", ""); }, 1);
     } else if (ref == kRowOfficial || ref == kRowCommunity) {
         loadBrowse(app, ref == kRowOfficial ? BrowseSource::Official : BrowseSource::Community, false);
     } else if (ref == kRowWebSearch) {
@@ -15341,6 +15330,7 @@ int main() {
                 auto done = std::move(s_askDone);
                 s_askDone = nullptr;
                 if (r == 1 && done) done(app, q);
+                memset(q, 0, sizeof q);  // (it may be a password)
             }
         }
         ytPollSignIn(app);
