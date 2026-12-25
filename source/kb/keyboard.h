@@ -27,6 +27,9 @@ void kb_open_for(const char* hint, int maxLen, int owner);
 int  kb_result_for(int owner, char* out, int size);             /* 1 = sent (text in out), -1 = cancelled, 0 = nothing yet; once */
 const char* kb_text(void);                        /* what is typed right now */
 void kb_cancel(void);                             /* STREDS: closes it (result -1) */
+/* STREDS, after kb_open_for: 1 = an address or link (no capitals by itself, no swiping or suggestions, nothing learned),
+   2 = a password (that, and shown as stars) */
+void kb_set_private(int mode);
 void kb_set_text(const char* t);                  /* STREDS: start with this text (after kb_open) */
 
 #ifdef __cplusplus

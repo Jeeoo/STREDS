@@ -30,6 +30,7 @@ static Key s_key[PG_N][44]; static int s_nkey[PG_N];
 static int   s_ready, s_open, s_result, s_page, s_shift, s_max;
 static char  s_text[KB_MAX + 1], s_hint[64], s_sent[KB_MAX + 1];
 static int   s_len;
+static int   s_private;                                       /* 1 = address or link, 2 = password (kb_set_private) */
 /* the stylus */
 static int   s_down, s_swiping, s_press = -1, s_zone;         /* zone: 0 keys, 1 suggestions, 3 text, 10-13 text-bar buttons */
 static KbmPt s_pts[512]; static int s_np;
@@ -215,6 +216,7 @@ static int word_start(void) { int p = s_cur; while (p > 0 && is_wc(s_text[p - 1]
 static int word_end(void) { int p = s_cur; while (p < s_len && is_wc(s_text[p])) p++; return p; }
 static int sentence_start(int at)
 {
+    if (s_private) return 0;
     int p = at; while (p > 0 && s_text[p - 1] == ' ') p--;
     return p == 0 || s_text[p - 1] == '.' || s_text[p - 1] == '!' || s_text[p - 1] == '?';
 }
@@ -241,6 +243,7 @@ static void cased(const char* w, int cap, char* out)
 static void suggest(void)
 {
     s_nsug = 0;
+    if (s_private) { s_sugMode = 0; return; }
     if (s_sugMode == 1) { for (int i = 0; i < s_nalt && s_nsug < 3; i++) s_sug[s_nsug++] = s_alt[i]; return; }
     if (has_sel()) { s_sugMode = 0; return; }
     int ws = word_start();
@@ -374,7 +377,7 @@ static void kb_send(void)
     if (!s_len) return;
     /* learn: every word used once more (new ones added), and which word followed which */
     int prev = -1, p = 0;
-    while (p < s_len) {
+    while (p < s_len && !s_private) {
         while (p < s_len && !is_wc(s_text[p])) { if (s_text[p] == '.' || s_text[p] == '!' || s_text[p] == '?') prev = -1; p++; }
         int s = p; while (p < s_len && is_wc(s_text[p])) p++;
         int mixed = (s > 0 && ((unsigned char)s_text[s - 1] & 0x80)) || (p < s_len && ((unsigned char)s_text[p] & 0x80));
@@ -386,8 +389,8 @@ static void kb_send(void)
             prev = i;
         }
     }
-    save_learned();
-    dbg_log("keyboard: sent \"%s\"", s_text);
+    if (!s_private) save_learned();
+    dbg_log("keyboard: sent, %d characters", s_len);   /* (never the text: people share their logs) */
     snprintf(s_sent, sizeof(s_sent), "%s", s_text);
     s_result = 1; s_open = 0; snd_scratch(-2);
 }
@@ -458,6 +461,7 @@ static struct { unsigned cp; float w; } s_cwu[160]; static int s_ncwu;
 static float cwAt(int i)
 {
     unsigned char c = (unsigned char)s_text[i];
+    if (s_private == 2) return is_cont((char)c) ? 0 : cw('*');
     if (c < 0x80) return cw((char)c);
     if (is_cont((char)c)) return 0;
     unsigned cp = u8dec(s_text + i);
@@ -555,7 +559,7 @@ void kb_open_for(const char* hint, int maxLen, int owner)
     snprintf(s_hint, sizeof(s_hint), "%s", hint ? hint : "");
     s_max = maxLen > 0 && maxLen < KB_MAX ? maxLen : KB_MAX;
     s_len = 0; s_text[0] = 0; s_cur = 0; s_anchor = -1; s_bot.first = s_top.first = 0; s_nu = s_nr = 0; s_lastKind = 0; s_page = 0; s_shift = 0; s_down = 0; s_np = 0; s_swStart = -1; s_sugMode = 0; s_nsug = 0;
-    s_result = 0; s_open = 1; s_trail = 0;
+    s_result = 0; s_open = 1; s_trail = 0; s_private = 0;
     dbg_log("keyboard: open (%s)", s_hint);
 }
 
@@ -608,7 +612,7 @@ void kb_input(u32* down, u32* held, const touchPosition* tp)
         KbmPt* last = &s_pts[s_np - 1];
         float mv = hypotf(x - last->x, y - last->y);
         if (mv >= 1.0f && s_np < 512) { s_pts[s_np].x = x; s_pts[s_np].y = y; s_np++; }
-        if (!s_swiping && s_zone == 0 && s_page == 0 && s_press >= 0 && s_key[0][s_press].type == K_CHAR &&
+        if (!s_private && !s_swiping && s_zone == 0 && s_page == 0 && s_press >= 0 && s_key[0][s_press].type == K_CHAR &&
             s_key[0][s_press].c >= 'a' && s_key[0][s_press].c <= 'z' && hypotf(x - s_pts[0].x, y - s_pts[0].y) > 14.0f) s_swiping = 1;
         if (s_zone == 3) {
             float dx = x - s_pts[0].x, dy = y - s_pts[0].y;
@@ -690,6 +694,7 @@ static void draw_block(Box* B, C2D_TextBuf tb)
             C2D_DrawRectSolid(B->x + px0, y + 1, 0.5f, px1 - px0, B->lh - 1, C2D_Color32(60, 100, 180, 230));
         }
         char buf[KB_MAX + 1]; int n = e - a; if (n > KB_MAX) n = KB_MAX; memcpy(buf, s_text + a, n); buf[n] = 0;
+        if (s_private == 2) { int w = 0; for (int i = 0; i < n; i++) if (!is_cont(buf[i])) buf[w++] = '*'; buf[w] = 0; }
         C2D_Text t; C2D_TextParse(&t, tb, buf); C2D_TextOptimize(&t);
         C2D_DrawText(&t, C2D_WithColor, B->x, y, 0.5f, B->sc, B->sc, C2D_Color32(235, 240, 250, 255));
     }
@@ -790,6 +795,8 @@ void kb_cancel(void)
     if (!s_open) return;
     s_open = 0; s_result = -1; snd_scratch(-2);
 }
+
+void kb_set_private(int mode) { s_private = mode; }
 
 void kb_set_text(const char* t)  /* STREDS: start with this text (cursor at its end) */
 {
