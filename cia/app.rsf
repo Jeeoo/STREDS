@@ -29,6 +29,9 @@ AccessControlInfo:
     - DirectSdmc
     - DirectSdmcWrite
   IoAccessControl:
+  MemoryMapping:
+    - 1f000000-1f5fffff:r   # video memory: libctru reads the screens from it when a system applet opens (without it
+                            # that crashed the .cia)
   IORegisterMapping:
     - 1ff00000-1ff7ffff   # the DSP's memory (ndspInit writes there: without it the app crashed at start)
   MemoryType              : Application
