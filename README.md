@@ -15,6 +15,7 @@ It ships no content and no addons: you add your own, and you are responsible for
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Installing](#installing)
 - [Problems and fixes](#problems-and-fixes)
 - [Features](#features)
@@ -36,6 +37,16 @@ It ships no content and no addons: you add your own, and you are responsible for
 - [Building from source](#building-from-source)
 - [Credits](#credits)
 - [Licences](#licences)
+
+---
+
+## Screenshots
+
+| Home | Colour themes |
+|:---:|:---:|
+| <img src="docs/home.png" width="380" alt="The home page on both screens"> | <img src="docs/theme.png" width="380" alt="The home page in a green theme"> |
+| **YouTube in the player** | **Auto-rotate: hold it like a book** |
+| <img src="docs/player.png" width="380" alt="A YouTube video playing, with the controls on the bottom screen"> | <img src="docs/portrait.png" width="380" alt="The home page in portrait mode"> |
 
 ---
 
