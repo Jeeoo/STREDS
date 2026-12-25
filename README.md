@@ -47,6 +47,10 @@ It ships no content and no addons: you add your own, and you are responsible for
 | `STREDS.3dsx` | Start it from the Homebrew Launcher. |
 | `STREDSHelper.exe` | Optional, Windows 64-bit. See [The PC helper](#the-pc-helper-optional). |
 
+Or scan this with FBI on the 3DS (*Remote Install > Scan QR Code*) to install `STREDS.cia` directly:
+
+<img src="docs/STREDS_cia_QR.png" width="280" alt="QR code: STREDS.cia v0.9.0-beta">
+
 The helper isn't signed (a certificate costs money every year), so Windows may warn about an unknown publisher the first
 time: *More info*, then *Run anyway*. If you'd rather not, [build it yourself](#building-from-source).
 
