@@ -60,7 +60,7 @@ It ships no content and no addons: you add your own, and you are responsible for
 
 Or scan this with FBI on the 3DS (*Remote Install > Scan QR Code*) to install `STREDS.cia` directly:
 
-<img src="docs/STREDS_cia_QR.png" width="280" alt="QR code: STREDS.cia v0.9.0-beta">
+<img src="docs/STREDS_cia_QR.png" width="280" alt="QR code: STREDS.cia v0.9.1-beta">
 
 The helper isn't signed (a certificate costs money every year), so Windows may warn about an unknown publisher the first
 time: *More info*, then *Run anyway*. If you'd rather not, [build it yourself](#building-from-source).
@@ -71,7 +71,7 @@ STREDS keeps its settings, sign-ins, history and downloads in `sdmc:/3ds/STREDS`
 
 ## Problems and fixes
 
-STREDS 0.9.0 is the first release. It has had little testing on a real Old 3DS.
+STREDS 0.9.1 is an early version. It has had little testing on a real Old 3DS.
 
 **Installing and starting**
 
